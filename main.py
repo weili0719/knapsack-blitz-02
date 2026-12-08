@@ -132,6 +132,20 @@ def _swar_value(items, cap, total_value, total_weight, max_weight):
     return (top - (width - 1)) // width
 
 
+def _prune_merged(pairs):
+    """Drop every (weight, value) pair that another pair beats or ties on
+    both coordinates: sort by weight ascending, value descending, then
+    keep only the pairs whose value beats every lighter pair's."""
+    merged = sorted(pairs, key=lambda p: (p[0], -p[1]))
+    pruned = []
+    best = -1
+    for pw, pv in merged:
+        if pv > best:
+            pruned.append((pw, pv))
+            best = pv
+    return pruned
+
+
 def _pruned_subsets(items, cap):
     """Pareto-optimal (weight, value) pairs of a half's subsets: sorted by
     weight with strictly increasing values, so no pair is beaten or tied
@@ -141,14 +155,7 @@ def _pruned_subsets(items, cap):
         extra = [(pw + w, pv + v) for pw, pv in frontier if pw + w <= cap]
         if not extra:
             continue
-        merged = sorted(frontier + extra, key=lambda p: (p[0], -p[1]))
-        pruned = []
-        best = -1
-        for pw, pv in merged:
-            if pv > best:
-                pruned.append((pw, pv))
-                best = pv
-        frontier = pruned
+        frontier = _prune_merged(frontier + extra)
     return frontier
 
 
@@ -177,14 +184,7 @@ def _frontier_all(items, cap):
         extra = [(pw + w, pv + v) for pw, pv in frontier if pw + w <= cap]
         if not extra:
             continue
-        merged = sorted(frontier + extra, key=lambda p: (p[0], -p[1]))
-        pruned = []
-        best = -1
-        for pw, pv in merged:
-            if pv > best:
-                pruned.append((pw, pv))
-                best = pv
-        frontier = pruned
+        frontier = _prune_merged(frontier + extra)
     return frontier[-1][1]
 
 

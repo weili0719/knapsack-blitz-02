@@ -53,7 +53,11 @@ elementwise max uses the guard-bit comparison (a field's top bit of
 - Worst-case shapes from the hidden-test description (N=150/W=8000,
   N=20000/W=60, N=20000/W=4000 with 250 usable items, N=500 tiny values,
   meet-in-the-middle n=30, 1500 small cases, 3×15000 all-fit, 40 mixed
-  cases) each run in ~0.05 s locally, far under the 1.5–1.6 s caps.
+  cases) each run in ~0.03–0.06 s locally, far under the 1.5–1.6 s caps.
+- Speed, measured locally on the same machine: the four public examples
+  take ~0.13 s of CPU in total (the round-1 entry took ~0.19 s), and the
+  packed-DP core answers the 20 practice cases in ~0.015 s of compute
+  (about 8 µs per item) once interpreter start-up is excluded.
 - Two runs over the same input produce byte-identical output.
 
 ## Run locally
